@@ -1,123 +1,149 @@
 # Bash Linux Server Health Check
 
-A read-only Bash utility that reports basic host health information on Linux and macOS.
+A lightweight Bash utility for collecting and reporting essential system health information across Linux and macOS environments.
 
-## Problem & Solution
+## Overview
 
-- **Problem:** Checking uptime, memory, disk capacity, and service status manually takes repeated commands.
-- **Approach:** The script gathers those values, flags high root-disk usage, and appends its output to a log.
-- **Outcome:** A single command produces a quick, repeatable system-health snapshot without changing host settings.
+The utility combines common system administration checks into a single executable script. It reports host information, uptime, memory statistics, root filesystem usage, and SSH service status where supported.
 
-## Screenshots
+Output is displayed in the terminal and appended to a local log file for later review.
 
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/health-check-macos.png" alt="Health check running on macOS" width="420">
-      <br><sub>Health check running on macOS</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/health-check-ubuntu-run.png" alt="Health check running on Ubuntu" width="420">
-      <br><sub>Health check running on Ubuntu</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/health-check-ubuntu-tests.png" alt="Health check smoke tests passing" width="420">
-      <br><sub>Health check smoke tests passing</sub>
-    </td>
-    <td></td>
-  </tr>
-</table>
-
-## Architecture Diagram
-
-![Bash Linux Server Health Check Workflow](docs/screenshots/health-check-workflow.drawio.png)
-
-### Architecture Notes
-
-The workflow diagram shows the main steps performed by the Bash Linux Server Health Check utility, from collecting system information to displaying and logging the results.
-
-## Project Details
-
-### Features
-
+## Features
 
 - Displays the current timestamp and hostname.
 - Reports system uptime and load averages.
-- Reports memory statistics.
-- Displays root filesystem usage.
-- Warns when root filesystem usage reaches 80% or above.
-- Checks SSH service status using `systemctl` when available.
-- Appends terminal output to a local log file.
-- Includes smoke tests and Bash syntax checks.
+- Collects memory statistics using `free -h` on Linux and `vm_stat` on macOS.
+- Reports root filesystem usage.
+- Flags root filesystem usage at or above an 80% threshold.
+- Checks the SSH service using `systemctl` when available.
+- Displays and appends execution output to a local log file.
+- Includes Bash syntax validation and automated smoke tests.
 
+## Architecture
 
-### Requirements
+![Bash Linux Server Health Check Workflow](docs/screenshots/health-check-workflow.drawio.png)
 
+The workflow covers system information collection, metric reporting, threshold evaluation, service status checking, terminal output, and local logging.
+
+## Screenshots
+
+| macOS execution | Ubuntu execution |
+|---|---|
+| ![Health check on macOS](docs/screenshots/health-check-macos.png) | ![Health check on Ubuntu](docs/screenshots/health-check-ubuntu-run.png) |
+
+**Ubuntu smoke-test results**
+
+![Ubuntu smoke tests](docs/screenshots/health-check-ubuntu-tests.png)
+
+## Project Structure
+
+```text
+bash-linux-health-check/
+├── docs/
+│   └── screenshots/
+│       ├── health-check-macos.png
+│       ├── health-check-ubuntu-run.png
+│       ├── health-check-ubuntu-tests.png
+│       └── health-check-workflow.drawio.png
+├── logs/
+│   └── .gitkeep
+├── tests/
+│   └── test-health-check.sh
+├── .gitignore
+├── health-check.sh
+└── README.md
+```
+
+## Requirements
 
 - Bash
-- Standard utilities: `date`, `hostname`, `uptime`, `df`, `awk`, and `tee`
-- `free` for Linux memory reporting
-- `systemctl` for Linux service checks
+- Standard system utilities: `date`, `hostname`, `uptime`, `df`, `awk`, and `tee`
+- Linux memory reporting: `free`
+- macOS memory reporting: `vm_stat`
+- Linux service checks: `systemctl`
 
-On macOS, the script uses `vm_stat` for memory reporting and skips the service check because `systemctl` is unavailable.
+On macOS, memory statistics are collected using `vm_stat`. The service check is skipped when `systemctl` is unavailable.
 
+## Usage
 
-### Run the script
+Clone the repository:
 
+```bash
+git clone https://github.com/umararshad0/bash-linux-health-check.git
+cd bash-linux-health-check
+```
 
-From the project directory:
+Make the script executable and run it:
 
 ```bash
 chmod +x health-check.sh
 ./health-check.sh
 ```
 
+## Testing
 
-### Run the smoke tests
-
+### Run smoke tests
 
 ```bash
 chmod +x tests/test-health-check.sh
 ./tests/test-health-check.sh
 ```
 
-These smoke tests verify that expected commands and sections exist in the script. They are not full functional tests.
+The smoke-test script checks for seven expected elements in the main script, including its Bash shebang, system checks, disk threshold, service status section, and logging implementation.
 
+These are static content checks. They do not execute the health-check operations or validate actual system metrics.
 
-### Check Bash syntax
-
+### Validate Bash syntax
 
 ```bash
 bash -n health-check.sh
 bash -n tests/test-health-check.sh
 ```
 
+A successful syntax check produces no output.
 
-### Logging
+## Logging
 
+Execution output is displayed in the terminal and appended to:
 
-Output is displayed in the terminal and appended to `logs/health-check.log`.
+```text
+logs/health-check.log
+```
 
-Generated log files are excluded from Git using `.gitignore`. Review logs before sharing because they can contain machine-specific information.
+The script creates the log directory when necessary and checks whether the log file is writable before execution.
 
+Generated log files are excluded from Git. Review logs before sharing because they may contain machine-specific information.
 
-### Limitations
+## Operational Behavior
 
+| Check | Implementation |
+|---|---|
+| Host information | `date`, `hostname` |
+| Uptime and load | `uptime` |
+| Linux memory | `free -h` |
+| macOS memory | `vm_stat` |
+| Root filesystem | `df -h /` |
+| Disk warning | Fixed threshold of 80% |
+| SSH service | `systemctl is-active ssh` |
+| Logging | `tee -a` |
 
-- The service check currently checks the SSH service.
+## Limitations
+
 - The disk warning threshold is fixed at 80%.
-- Memory usage is displayed, but no memory warning threshold is implemented.
-- Linux service behavior still needs to be verified on Ubuntu.
-- The script reports system health; it does not automatically change settings or restart services.
+- Memory statistics are reported without a warning threshold.
+- The service check targets the service name `ssh`.
+- Systems without `systemctl` skip the service check.
+- Smoke tests verify expected source-code content rather than runtime behavior.
+- The utility reports system information but does not restart services, modify system configuration, or automatically remediate issues.
 
+## Verification
 
-### Project status
+The repository includes screenshots documenting execution on macOS and Ubuntu, along with Ubuntu smoke-test output.
 
-
-The smoke-test script and Bash syntax checks have been run on macOS and Ubuntu 24.04. The smoke tests check for expected commands and script sections; they do not exercise system behavior. The SSH service check requires a Linux system with `systemctl` and an SSH service, so verify it on the target distribution before relying on its result.
+Bash syntax checks and smoke tests are included as validation procedures. Runtime behavior, especially SSH service detection, should be verified on the target Linux distribution.
 
 ## Author
 
-**Umar Arshad** · [GitHub](https://github.com/umararshad0)
+**Umar Arshad**
+
+[GitHub Profile](https://github.com/umararshad0)
