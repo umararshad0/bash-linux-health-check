@@ -1,5 +1,7 @@
 # Bash Linux Server Health Check
 
+[![Bash Health Check CI](https://github.com/umararshad0/bash-linux-health-check/actions/workflows/bash-ci.yml/badge.svg)](https://github.com/umararshad0/bash-linux-health-check/actions/workflows/bash-ci.yml)
+
 A lightweight Bash utility for collecting, reporting, and logging essential system health information across Linux and macOS environments.
 
 The script consolidates common system administration checks into a single executable workflow, providing visibility into host information, uptime, memory usage, filesystem capacity, and SSH service status where supported.
@@ -30,6 +32,8 @@ The utility supports both Linux and macOS by using platform-specific memory repo
 - Displays execution output in the terminal.
 - Appends execution output to a local log file.
 - Includes Bash syntax validation and automated smoke tests.
+- Uses GitHub Actions for automated CI validation.
+- Integrates ShellCheck for shell script static analysis.
 
 ## Architecture
 
@@ -73,11 +77,16 @@ The workflow follows these stages:
 | `systemctl` | Linux SSH service inspection |
 | `tee` | Terminal output and logging |
 | Bash smoke tests | Static script validation |
+| ShellCheck | Shell script static analysis |
+| GitHub Actions | Continuous Integration automation |
 
 ## Repository Structure
 
 ```text
 bash-linux-health-check/
+├── .github/
+│   └── workflows/
+│       └── bash-ci.yml
 ├── docs/
 │   └── screenshots/
 │       ├── health-check-macos.png
@@ -95,7 +104,7 @@ bash-linux-health-check/
 
 ## Requirements
 
-- Bash.
+- Bash
 - `date`
 - `hostname`
 - `uptime`
@@ -192,13 +201,12 @@ Review logs before sharing because they may contain machine-specific information
 
 ## Testing and Validation
 
-The repository includes Bash syntax checks and automated smoke tests.
+The repository includes Bash syntax checks, automated smoke tests, static analysis, and a GitHub Actions CI workflow.
 
 ### Run Smoke Tests
 
 ```bash
-chmod +x tests/test-health-check.sh
-./tests/test-health-check.sh
+bash tests/test-health-check.sh
 ```
 
 The smoke-test script checks seven expected elements in the main script, including:
@@ -229,6 +237,45 @@ bash -n tests/test-health-check.sh
 
 A successful syntax check produces no output.
 
+### Run ShellCheck
+
+Install ShellCheck on Ubuntu:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y shellcheck
+```
+
+Run static analysis:
+
+```bash
+shellcheck health-check.sh tests/test-health-check.sh
+```
+
+ShellCheck identifies common shell scripting issues, unsafe patterns, and potential bugs.
+
+### Continuous Integration
+
+GitHub Actions automatically validates the repository when changes are pushed to `main` or when a Pull Request targets `main`.
+
+The CI workflow is defined in:
+
+```text
+.github/workflows/bash-ci.yml
+```
+
+The workflow runs on an Ubuntu runner and performs the following checks:
+
+1. Checks out the repository.
+2. Installs ShellCheck.
+3. Validates Bash syntax for the health-check and test scripts.
+4. Runs ShellCheck static analysis.
+5. Executes the existing smoke tests.
+
+CI provides automated validation before changes are integrated into the main branch.
+
+[View GitHub Actions Workflows](https://github.com/umararshad0/bash-linux-health-check/actions)
+
 ## Validation Evidence
 
 The repository includes:
@@ -237,9 +284,11 @@ The repository includes:
 - Ubuntu execution screenshot.
 - Ubuntu smoke-test results.
 - Bash syntax validation procedures.
+- Automated GitHub Actions CI.
+- ShellCheck static analysis.
 - Documented cross-platform command behavior.
 
-The screenshots provide execution evidence, while the smoke tests and syntax checks provide additional source-level validation.
+The screenshots provide execution evidence, while the smoke tests, syntax checks, and static analysis provide additional source-level validation.
 
 Runtime behavior, particularly SSH service detection and platform-specific memory reporting, should be verified on each target operating system.
 
@@ -263,7 +312,7 @@ Runtime behavior, particularly SSH service detection and platform-specific memor
 - Introduce configurable monitoring targets.
 - Add automated scheduled execution through cron or systemd timers.
 - Extend monitoring to additional filesystems and services.
-- Add CI checks for Bash syntax and automated tests.
+- Expand CI coverage with runtime and integration tests.
 
 ## Author
 
