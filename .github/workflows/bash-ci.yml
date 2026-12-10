@@ -1,0 +1,34 @@
+name: Bash Health Check CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate Bash Scripts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Check Bash syntax
+        run: |
+          bash -n health-check.sh
+          bash -n tests/test-health-check.sh
+
+      - name: Run ShellCheck
+        run: |
+          shellcheck health-check.sh tests/test-health-check.sh
+
+      - name: Run smoke tests
+        run: |
+          bash tests/test-health-check.sh
